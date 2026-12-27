@@ -50,6 +50,14 @@
     }
     return f;
   }
+  // Normal futures hours. The feed for gold and Nasdaq also trades at weekends, which would spoil "yesterday".
+  const CLOSED = ["2026-12-25", "2027-01-01", "2027-03-26"];
+  const week = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short" });
+  function isOpen(t) {
+    const k = clock(t, "America/New_York"), w = week.format(new Date(t * 1000));
+    if (w === "Sat" || CLOSED.includes(k.day) || (k.min >= 1020 && k.min < 1080)) return false;
+    return !(w === "Sun" && k.min < 1080) && !(w === "Fri" && k.min >= 1020);
+  }
   const inHours = b => b.min >= 540 && b.min < 1200;
   function signal(rule, b, p) {
     if (!p || p.day !== b.day || !inHours(b) || b.e50 === null || !b.range) return null;
@@ -101,6 +109,6 @@
     return { rows, pick, clash: !!pick && active.some(r => r.side !== pick.side), next, trend, inWindow: k.min >= 930 && k.min <= 1050, open: inHours({ min: k.min }),
       close5: m5[m5.length - 1].t + 600, close15: Math.floor((m5[m5.length - 1].t + 300) / 900) * 900 + 900 };
   }
-  const api = { clock, ema, group, features, signal, waits, direction, check };
+  const api = { clock, ema, group, features, signal, waits, direction, check, isOpen };
   if (typeof module !== "undefined") module.exports = api; else root.Rules = api;
 })(this);
