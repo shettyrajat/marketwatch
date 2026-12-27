@@ -44,7 +44,7 @@
     return [...m.values()];
   }
   async function contract(d, coin, first, end) {
-    const m = new Map(d.bars.filter(b => b.t >= first).map(b => [b.t, b])), last = d.bars.length ? d.bars[d.bars.length - 1].t - 3600 : first;
+    const m = new Map(d.bars.filter(b => b.t >= first && Rules.isOpen(b.t)).map(b => [b.t, b])), last = d.bars.length ? d.bars[d.bars.length - 1].t - 3600 : first;
     const j = await ask(HL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "candleSnapshot", req: { coin, interval: "5m", startTime: last * 1000, endTime: end * 1000 + 300000 } }) });
     if (!Array.isArray(j)) throw new Error("no prices");
     for (const x of j) { const b = { t: x.t / 1000, o: +x.o, h: +x.h, l: +x.l, c: +x.c, v: +x.v }; if (Rules.isOpen(b.t)) m.set(b.t, b); }

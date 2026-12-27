@@ -51,10 +51,12 @@
     return f;
   }
   // Normal futures hours. The feed for gold and Nasdaq also trades at weekends, which would spoil "yesterday".
-  const CLOSED = ["2026-12-25", "2027-01-01", "2027-03-26"];
+  const CLOSED = ["2026-12-25", "2027-01-01", "2027-03-26"], EARLY = ["2026-12-24"];  // EARLY days end at 13:00 in New York
   const week = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short" });
   function isOpen(t) {
     const k = clock(t, "America/New_York"), w = week.format(new Date(t * 1000));
+    if (k.min >= 1080 && CLOSED.includes(clock(t + 86400, "America/New_York").day)) return false;  // the evening before a holiday
+    if (EARLY.includes(k.day) && k.min >= 780) return false;
     if (w === "Sat" || CLOSED.includes(k.day) || (k.min >= 1020 && k.min < 1080)) return false;
     return !(w === "Sun" && k.min < 1080) && !(w === "Fri" && k.min >= 1020);
   }
